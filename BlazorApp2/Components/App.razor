@@ -1,0 +1,29 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <base href="/"/>
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]"/>
+    <link rel="stylesheet" href="@Assets["app.css"]"/>
+    <link rel="stylesheet" href="@Assets["BlazorApp2.styles.css"]"/>
+    <ImportMap/>
+    <link rel="icon" type="image/png" href="favicon.png"/>
+    <HeadOutlet/>
+</head>
+
+<body>
+<Routes/>
+<script src="_framework/blazor.web.js"></script>
+@* В ХАБЕ ПРИДУСМАТРЕТЬ ЧТОБЫ ЭТА ССЫЛКА БРОЛАСЬ ИЗ КОНФИГУРАЦИИ appsettings.json *@
+<script src="http://localhost:8080/web-apps/apps/api/documents/api.js"></script>
+@* НАЗВАТЬ СКРИПТ onlyofficeUtils.js И СДЕЛАТЬ АДАПТЕР (МЕТОДЫ УПРАВЛЕНИЯ, ОСВОБОЖДЕНИЯ, ИНИЦИАЛИЗАЦИИ) *@
+@* В КОМПОНЕНТ OnlyOfficeViewer ДОБАВИТЬ ФУНКЦИОНАЛ, ЧТОБЫ МОЖНО БЫЛО ВСТАВИТЬ СВОЮ ССЫЛКУ ДЛЯ КОНТЕНТА *@
+@* ЕСЛИ НАДО - ФОРМАТ. И ДРУГИЕ ДАННЫЕ, КОТОРЫЕ ТРЕБУЕТ КОНФИГУРАЦИЯ onlyoffice.js *@
+@* КОМПОНЕНТ ДОЛЖЕН СОЗДАВАТЬ УНИКАЛЬНЫЙ ИНСТАНС div С УНИКАЛЬНЫМ ID (GUID) *@
+@* И Dispose КОМПОНЕНТА OnlyOfficeViewer ДОЛЖЕН ВЫЗЫВАТЬ Dispose В onlyofficeUtils.js *@
+<script src="js/onlyoffice.js"></script>
+</body>
+
+</html>

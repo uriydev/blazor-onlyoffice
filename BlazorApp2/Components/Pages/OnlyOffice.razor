@@ -1,0 +1,63 @@
+@page "/onlyoffice"
+@rendermode InteractiveServer
+
+<PageTitle>OnlyOffice Viewer</PageTitle>
+
+<div class="onlyoffice-container">
+    <OnlyOfficeViewer 
+        FileType="@fileType"
+        Key="@documentKey"
+        Title="@documentTitle"
+        Url="@documentUrl"
+        DocumentType="@documentType"
+        Mode="@viewMode"
+        ElementId="onlyoffice-placeholder" />
+</div>
+
+<style>
+    .onlyoffice-container {
+        width: 100%;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+    }
+</style>
+
+@code {
+    private string fileType = "pdf";
+    private string documentKey = $"pdf-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+    private string documentTitle = "Test Document.pdf";
+    private string documentUrl = "https://www.orimi.com/pdf-test.pdf";
+    private string documentType = "word";
+    private string viewMode = "view";
+
+    // Можно добавить параметры из query string или route
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? Url { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? Title { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrEmpty(Url))
+        {
+            documentUrl = Url;
+        }
+
+        if (!string.IsNullOrEmpty(Title))
+        {
+            documentTitle = Title;
+        }
+    }
+}
