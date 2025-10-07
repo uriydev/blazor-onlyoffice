@@ -17,7 +17,7 @@ window.onlyOfficeInterop = {
                 title: title,
                 url: url
             },
-            documentType: documentType || 'word',
+            documentType: documentType || 'doc',
             editorConfig: {
                 mode: mode || 'view'
             },
