@@ -73,6 +73,10 @@ public partial class OnlyOfficeViewer : IAsyncDisposable
                 await _onlyOfficeModule.DisposeAsync();
             }
         }
+        catch (JSDisconnectedException)
+        {
+            // Circuit disconnected, ignore
+        }
         catch (Exception ex)
         {
             Console.WriteLine($"Error disposing OnlyOffice: {ex.Message}");

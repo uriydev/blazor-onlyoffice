@@ -1,0 +1,98 @@
+@page "/pdf-viewer"
+@using BlazorApp2.Services
+@inject MinioService MinioService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>PDF Viewer</PageTitle>
+
+<div style="padding: 20px;">
+    @if (string.IsNullOrEmpty(_currentFileUrl))
+    {
+        <h3>Загрузить PDF файл</h3>
+        
+        <div style="margin: 20px 0;">
+            <InputFile OnChange="HandleFileSelected" accept=".pdf" />
+        </div>
+
+        @if (_isUploading)
+        {
+            <p>Загрузка файла...</p>
+        }
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div style="color: red; margin: 10px 0;">
+                @_errorMessage
+            </div>
+        }
+    }
+    else
+    {
+        <div style="margin-bottom: 10px;">
+            <button @onclick="ResetViewer" class="btn btn-secondary">Загрузить другой файл</button>
+        </div>
+        
+        <div style="height: 90vh;">
+            <OnlyOfficeViewer 
+                FileType="pdf"
+                Title="@_fileName"
+                Url="@_currentFileUrl"
+                DocumentType="word"
+                Mode="view"
+                Key="@_documentKey" />
+        </div>
+    }
+</div>
+
+@code {
+    private string _currentFileUrl = string.Empty;
+    private string _fileName = string.Empty;
+    private string _documentKey = string.Empty;
+    private bool _isUploading = false;
+    private string _errorMessage = string.Empty;
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        _errorMessage = string.Empty;
+        _isUploading = true;
+
+        try
+        {
+            var file = e.File;
+            
+            if (!file.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                _errorMessage = "Пожалуйста, выберите PDF файл";
+                return;
+            }
+
+            using var stream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024); // 50MB max
+            
+            var objectName = await MinioService.UploadFileAsync(stream, file.Name, "application/pdf");
+            _fileName = file.Name;
+            
+            // Используем host.docker.internal для доступа из контейнера OnlyOffice
+            _currentFileUrl = $"http://host.docker.internal:5279/api/file/proxy/{Uri.EscapeDataString(objectName)}";
+            _documentKey = objectName;
+            
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Ошибка при загрузке файла: {ex.Message}";
+        }
+        finally
+        {
+            _isUploading = false;
+        }
+    }
+
+    private void ResetViewer()
+    {
+        _currentFileUrl = string.Empty;
+        _fileName = string.Empty;
+        _documentKey = string.Empty;
+        _errorMessage = string.Empty;
+    }
+}
